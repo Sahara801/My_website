@@ -41,7 +41,7 @@ const TicTacToeGame = (() => {
             <span class="score-num draw-score" id="ttt-score-draw">0</span>
           </div>
           <div class="score-card ai-card">
-            <span class="score-label">CYBER AI (O)</span>
+            <span class="score-label">NEON BOT (O) 🌸</span>
             <span class="score-num ai-score" id="ttt-score-ai">0</span>
           </div>
         </div>
@@ -172,7 +172,7 @@ const TicTacToeGame = (() => {
   const triggerAiTurn = () => {
     isAiThinking = true;
     if (statusEl) {
-      statusEl.innerHTML = `<span class="thinking-pulse"></span> <span>AI THINKING...</span>`;
+      statusEl.innerHTML = `<span class="thinking-pulse"></span> <span>BOT THINKING... ✨</span>`;
     }
 
     // Human-like tactile delay (300ms)
@@ -425,14 +425,14 @@ const TicTacToeGame = (() => {
       drawWinningBeam(line);
       AudioManager.playWin();
       App.fireConfetti(3500);
-      if (statusEl) statusEl.innerHTML = `<span style="color: var(--accent-cyan);">VICTORY! YOU WON!</span>`;
+      if (statusEl) statusEl.innerHTML = `<span style="color: var(--accent-cyan);">VICTORY! YOU WON! 💖🎉</span>`;
     } else if (result === 'loss') {
       drawWinningBeam(line);
       AudioManager.playLose();
-      if (statusEl) statusEl.innerHTML = `<span style="color: var(--accent-pink);">AI WINS THIS ROUND</span>`;
+      if (statusEl) statusEl.innerHTML = `<span style="color: var(--accent-pink);">BOT WINS! REMATCH? 🍀</span>`;
     } else {
       AudioManager.playMove();
-      if (statusEl) statusEl.innerHTML = `<span style="color: var(--accent-yellow);">STALEMATE DRAW!</span>`;
+      if (statusEl) statusEl.innerHTML = `<span style="color: var(--accent-yellow);">IT'S A DRAW! WELL PLAYED! ✨</span>`;
     }
   };
 

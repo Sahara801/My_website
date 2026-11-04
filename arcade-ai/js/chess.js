@@ -120,13 +120,13 @@ const ChessGame = (() => {
               </span>
             </div>
 
-            <!-- AI Difficulty Level Selector -->
+            <!-- AI Opponent Selector -->
             <div class="chess-difficulty-row">
-              <span class="chess-diff-label">AI LEVEL:</span>
+              <span class="chess-diff-label">OPPONENT:</span>
               <div class="chess-diff-group">
-                <button class="chess-diff-btn" data-diff="beginner">EASY</button>
-                <button class="chess-diff-btn" data-diff="medium">MEDIUM</button>
-                <button class="chess-diff-btn active" data-diff="hard">HARD</button>
+                <button class="chess-diff-btn" data-diff="beginner" title="Casual play with cute blunders">🐣 Bob</button>
+                <button class="chess-diff-btn" data-diff="medium" title="Clever & tactical fox">🦊 Pip</button>
+                <button class="chess-diff-btn active" data-diff="hard" title="Master chess queen">👑 Nova</button>
               </div>
             </div>
 
@@ -185,7 +185,7 @@ const ChessGame = (() => {
   };
 
   const setupEventListeners = () => {
-    // Difficulty Level Buttons (Easy / Medium / Hard)
+    // Difficulty Level Buttons (Bob / Pip / Nova)
     document.querySelectorAll('.chess-diff-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         AudioManager.playClick();
@@ -194,7 +194,8 @@ const ChessGame = (() => {
         difficulty = btn.getAttribute('data-diff');
         updatePlayerLabels();
         if (statusEl && !isGameOver) {
-          statusEl.textContent = `${difficulty.toUpperCase()} AI ENGAGED`;
+          const names = { beginner: 'BOB (EASY)', medium: 'PIP (MEDIUM)', hard: 'NOVA (HARD)' };
+          statusEl.textContent = `PLAYING ${names[difficulty] || 'AI'}`;
           setTimeout(() => {
             if (!isGameOver && statusEl) {
               statusEl.textContent = engine.turn === 'w' ? 'WHITE TO MOVE' : 'BLACK TO MOVE';
@@ -299,9 +300,9 @@ const ChessGame = (() => {
     const botAvatar = document.getElementById('bot-avatar');
 
     const aiPersonalities = {
-      beginner: { name: 'Bob (Novice)', avatar: '🐣', desc: 'Casual' },
-      medium: { name: 'Cipher (Tactical)', avatar: '⚡', desc: 'Tactical' },
-      hard: { name: 'Nova (Master AI)', avatar: '🤖', desc: 'Alpha-Beta' }
+      beginner: { name: 'Bob the Bunny 🥕', avatar: '🐣', desc: 'Cute Casual' },
+      medium: { name: 'Pip the Fox 🐾', avatar: '🦊', desc: 'Clever Tactical' },
+      hard: { name: 'Nova the Queen 👑', avatar: '✨', desc: 'Master Mind' }
     };
     const currentAI = aiPersonalities[difficulty] || aiPersonalities.hard;
 
@@ -309,16 +310,16 @@ const ChessGame = (() => {
       if (topName) topName.textContent = currentAI.name;
       if (topTag) topTag.textContent = `Black • ${currentAI.desc}`;
       if (topAvatar) topAvatar.textContent = currentAI.avatar;
-      if (botName) botName.textContent = 'You';
-      if (botTag) botTag.textContent = 'White';
-      if (botAvatar) botAvatar.textContent = '👤';
+      if (botName) botName.textContent = 'You (Champion)';
+      if (botTag) botTag.textContent = 'White • 💖';
+      if (botAvatar) botAvatar.textContent = '🐱';
     } else {
       if (topName) topName.textContent = currentAI.name;
       if (topTag) topTag.textContent = `White • ${currentAI.desc}`;
       if (topAvatar) topAvatar.textContent = currentAI.avatar;
-      if (botName) botName.textContent = 'You';
-      if (botTag) botTag.textContent = 'Black';
-      if (botAvatar) botAvatar.textContent = '👤';
+      if (botName) botName.textContent = 'You (Champion)';
+      if (botTag) botTag.textContent = 'Black • 💖';
+      if (botAvatar) botAvatar.textContent = '🐱';
     }
   };
 
@@ -439,15 +440,22 @@ const ChessGame = (() => {
           pieceImg.className = 'chess-piece';
           pieceImg.src = `assets/pieces/${piece}.svg`;
           pieceImg.alt = piece;
-          pieceImg.draggable = (piece[0] === actualPlayerColor && engine.turn === actualPlayerColor);
 
-          // Drag and drop event listeners
-          setupPieceDragEvents(pieceImg, sq);
+          const isPlayerPiece = (piece[0] === actualPlayerColor);
+          pieceImg.draggable = (isPlayerPiece && engine.turn === actualPlayerColor);
+
+          // ONLY attach drag / touch interactions to the player's own pieces!
+          if (isPlayerPiece) {
+            setupPieceDragEvents(pieceImg, sq);
+          } else {
+            // Opponent pieces pass through click & drop directly to the underlying square
+            pieceImg.style.pointerEvents = 'none';
+          }
 
           sqEl.appendChild(pieceImg);
         }
 
-        // Square Click Listener
+        // Square Click Listener (Handles tap-to-move and tap-to-capture)
         sqEl.addEventListener('click', () => handleSquareClick(sq));
 
         gridEl.appendChild(sqEl);
@@ -455,8 +463,33 @@ const ChessGame = (() => {
     }
   };
 
+  // Helper to dynamically highlight legal dots & capture rings without wiping the DOM
+  const highlightLegalMoves = (sq) => {
+    document.querySelectorAll('.square-selected').forEach((el) => el.classList.remove('square-selected'));
+    document.querySelectorAll('.legal-dot, .capture-ring').forEach((el) => el.remove());
+
+    const selectedSqEl = gridEl.querySelector(`[data-sq="${sq}"]`);
+    if (selectedSqEl) selectedSqEl.classList.add('square-selected');
+
+    legalMovesForSelected.forEach((m) => {
+      const destSqEl = gridEl.querySelector(`[data-sq="${m.to}"]`);
+      if (destSqEl) {
+        if (m.capture) {
+          const ring = document.createElement('div');
+          ring.className = 'capture-ring';
+          destSqEl.appendChild(ring);
+        } else {
+          const dot = document.createElement('div');
+          dot.className = 'legal-dot';
+          destSqEl.appendChild(dot);
+        }
+      }
+    });
+  };
+
   // Drag and Drop implementation
   const setupPieceDragEvents = (pieceImg, sq) => {
+    // Desktop Drag & Drop
     pieceImg.addEventListener('dragstart', (e) => {
       if (engine.turn !== actualPlayerColor || isAiThinking || isGameOver) {
         e.preventDefault();
@@ -466,22 +499,57 @@ const ChessGame = (() => {
       selectedSquare = sq;
       legalMovesForSelected = engine.generateLegalMoves().filter((m) => m.from === sq);
       pieceImg.classList.add('dragging');
-      renderBoard();
-      e.dataTransfer.setData('text/plain', sq);
+      e.dataTransfer.setData('text/plain', String(sq));
+      e.dataTransfer.effectAllowed = 'move';
+      highlightLegalMoves(sq);
     });
 
     pieceImg.addEventListener('dragend', () => {
       pieceImg.classList.remove('dragging');
     });
 
-    // Touch Drag
+    // Touch Support for Mobile / Tablet
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let hasMoved = false;
+
     pieceImg.addEventListener('touchstart', (e) => {
       if (engine.turn !== actualPlayerColor || isAiThinking || isGameOver) return;
+      const t = e.touches[0];
+      touchStartX = t.clientX;
+      touchStartY = t.clientY;
+      hasMoved = false;
       draggedSquare = sq;
       selectedSquare = sq;
       legalMovesForSelected = engine.generateLegalMoves().filter((m) => m.from === sq);
-      renderBoard();
+      highlightLegalMoves(sq);
     }, { passive: true });
+
+    pieceImg.addEventListener('touchmove', (e) => {
+      const t = e.touches[0];
+      if (Math.hypot(t.clientX - touchStartX, t.clientY - touchStartY) > 12) {
+        hasMoved = true;
+      }
+    }, { passive: true });
+
+    pieceImg.addEventListener('touchend', (e) => {
+      if (draggedSquare === null) return;
+      if (!hasMoved) {
+        // Simple tap: keep selected & board highlighted for target tap
+        return;
+      }
+      // Drag release: determine drop target square from coordinates
+      const t = e.changedTouches[0];
+      const elem = document.elementFromPoint(t.clientX, t.clientY);
+      const targetSqEl = elem?.closest('.chess-square');
+      if (targetSqEl) {
+        const toSq = parseInt(targetSqEl.getAttribute('data-sq'), 10);
+        attemptMove(draggedSquare, toSq);
+      } else {
+        renderBoard();
+      }
+      draggedSquare = null;
+    });
   };
 
   // Drop targets setup on frame
@@ -489,7 +557,10 @@ const ChessGame = (() => {
     const frame = document.getElementById('chess-frame');
     if (!frame) return;
 
-    frame.addEventListener('dragover', (e) => e.preventDefault());
+    frame.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+    });
     frame.addEventListener('drop', (e) => {
       e.preventDefault();
       const targetSquareEl = e.target.closest('.chess-square');
@@ -510,7 +581,7 @@ const ChessGame = (() => {
     // If player's turn:
     if (engine.turn === actualPlayerColor) {
       if (selectedSquare !== null) {
-        // Attempt move to clicked square
+        // Attempt move / capture to clicked square
         const move = legalMovesForSelected.find((m) => m.to === sq);
         if (move) {
           attemptMove(selectedSquare, sq);
@@ -531,6 +602,20 @@ const ChessGame = (() => {
 
       renderBoard();
     }
+  };
+
+  // Cute capture sparkle animation
+  const triggerCaptureSparkle = (sq) => {
+    requestAnimationFrame(() => {
+      const sqEl = gridEl?.querySelector(`[data-sq="${sq}"]`);
+      if (!sqEl) return;
+      const sparkle = document.createElement('div');
+      sparkle.className = 'cute-capture-sparkle';
+      const emojis = ['💖', '✨', '⭐', '💥', '🌸'];
+      sparkle.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      sqEl.appendChild(sparkle);
+      setTimeout(() => sparkle.remove(), 900);
+    });
   };
 
   // Move validation & Promotion Handling
@@ -587,13 +672,14 @@ const ChessGame = (() => {
     selectedSquare = null;
     legalMovesForSelected = [];
 
-    // Play appropriate sound
+    // Play appropriate sound & visual sparkle
     if (engine.isCheckmate()) {
       AudioManager.playWin();
     } else if (engine.isKingInCheck()) {
       AudioManager.playCheck();
     } else if (isCapture) {
       AudioManager.playCapture();
+      triggerCaptureSparkle(move.to);
     } else {
       AudioManager.playMove();
     }
@@ -612,8 +698,9 @@ const ChessGame = (() => {
 
   const triggerAiMove = () => {
     isAiThinking = true;
+    const names = { beginner: 'Bob is thinking... 🥕', medium: 'Pip is thinking... 🦊', hard: 'Nova is thinking... 👑' };
     if (statusEl) {
-      statusEl.innerHTML = `<span class="thinking-pulse"></span> <span>AI THINKING...</span>`;
+      statusEl.innerHTML = `<span class="thinking-pulse"></span> <span>${names[difficulty] || 'Opponent is thinking...'}</span>`;
     }
 
     if (aiWorker) {
@@ -904,6 +991,11 @@ const ChessGame = (() => {
     applyTheme,
     // Testing and engine hooks
     getEngine: () => engine,
+    getSelectedSquare: () => selectedSquare,
+    getLegalMoves: () => legalMovesForSelected,
+    getLastMove: () => lastMove,
+    renderBoardDirect: renderBoard,
+    updateUIDirect: updateUI,
     startNewGameDirect: startNewGame,
     makeMoveDirect: executeMove,
     isKingInCheckDirect: (c) => engine.isKingInCheck(c)
