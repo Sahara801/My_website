@@ -8,13 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="description" content="ARCADE AI - High performance cyber game hub featuring Snake, Tic-Tac-Toe, and Chess against intelligent AI.">
   <title>ARCADE AI - Cyber Game Hub</title>
-
-  <script>
-    // Ensure trailing slash for correct relative resource resolution on Netlify
-    if (window.location.pathname === '/arcade' || window.location.pathname === '/arcade-ai') {
-      window.location.replace('/arcade-ai/' + window.location.search + window.location.hash);
-    }
-  </script>
+  <base href="/arcade-ai/">
 
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">

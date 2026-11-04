@@ -1,10 +1,9 @@
 # Netlify Clean URL Rewrite Rules
-/arcade               /arcade-ai/            301!
-/arcade-ai            /arcade-ai/            301!
-/arcade/*             /arcade-ai/:splat      200
+/arcade               /arcade-ai/index.html  200
+/arcade-ai            /arcade-ai/index.html  200
 /arcade-ai/*          /arcade-ai/:splat      200
 
-# Fallback rewrites for relative asset paths if accessed without trailing slash
+# Fallback rewrites for relative asset paths if accessed from root
 /css/*                /arcade-ai/css/:splat      200
 /js/*                 /arcade-ai/js/:splat       200
 /assets/*             /arcade-ai/assets/:splat   200

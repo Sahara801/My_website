@@ -5,15 +5,13 @@
 
 [[redirects]]
   from = "/arcade"
-  to = "/arcade-ai/"
-  status = 301
-  force = true
+  to = "/arcade-ai/index.html"
+  status = 200
 
 [[redirects]]
   from = "/arcade-ai"
-  to = "/arcade-ai/"
-  status = 301
-  force = true
+  to = "/arcade-ai/index.html"
+  status = 200
 
 [[redirects]]
   from = "/css/*"
