@@ -1,10 +1,18 @@
 # Netlify Clean URL Rewrite Rules
-/arcade            /arcade-ai/index.html  200
-/arcade-ai         /arcade-ai/index.html  200
-/arcade-ai/*       /arcade-ai/:splat      200
-/play              /index.html            200
-/game              /index.html            200
-/gloop             /index.html            200
-/gloop_runner      /gloop_runner.html     200
-/tasks             /serene_tasks.html     200
-/todo-app          /todo.html             200
+/arcade               /arcade-ai/            301!
+/arcade-ai            /arcade-ai/            301!
+/arcade/*             /arcade-ai/:splat      200
+/arcade-ai/*          /arcade-ai/:splat      200
+
+# Fallback rewrites for relative asset paths if accessed without trailing slash
+/css/*                /arcade-ai/css/:splat      200
+/js/*                 /arcade-ai/js/:splat       200
+/assets/*             /arcade-ai/assets/:splat   200
+
+# Other game shortcuts
+/play                 /index.html            200
+/game                 /index.html            200
+/gloop                /index.html            200
+/gloop_runner         /gloop_runner.html     200
+/tasks                /serene_tasks.html     200
+/todo-app             /todo.html             200

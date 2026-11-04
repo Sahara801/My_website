@@ -9,6 +9,13 @@
   <meta name="description" content="ARCADE AI - High performance cyber game hub featuring Snake, Tic-Tac-Toe, and Chess against intelligent AI.">
   <title>ARCADE AI - Cyber Game Hub</title>
 
+  <script>
+    // Ensure trailing slash for correct relative resource resolution on Netlify
+    if (window.location.pathname === '/arcade' || window.location.pathname === '/arcade-ai') {
+      window.location.replace('/arcade-ai/' + window.location.search + window.location.hash);
+    }
+  </script>
+
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
 
@@ -341,13 +348,13 @@
             <div class="rules-item" style="border-color: var(--accent-pink);">
               <span class="rules-icon">⭕</span>
               <div class="rules-text">
-                <strong>Neon Tic-Tac-Toe:</strong> Align 3 marks in a row. Player moves first as X. Easy, Medium, or impossible Minimax AI. Use Hints when stuck!
+                <strong>Neon Tic-Tac-Toe:</strong> Align 3 marks in a row. Player moves first as X. Battle the unbeatable Minimax AI. Use Hints when stuck!
               </div>
             </div>
             <div class="rules-item" style="border-color: var(--accent-yellow);">
               <span class="rules-icon">♟️</span>
               <div class="rules-text">
-                <strong>Arcade Chess:</strong> Complete FIDE chess with castling, en passant, promotion, and checkmate. Tap or drag pieces. Web Worker Alpha-Beta AI.
+                <strong>Arcade Chess:</strong> Complete FIDE chess with 3 AI levels: Casual (Easy Bob), Tactical (Medium Cipher), and Master (Hard Alpha-Beta Nova).
               </div>
             </div>
           </div>
