@@ -1,0 +1,153 @@
+/* ==========================================================================
+   ARCADE AI - Cyber Snake Styles
+   Retro Neon Grid, Glowing HUD, Smooth Responsive Canvas & Tactile D-Pad
+   ========================================================================== */
+
+.snake-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  gap: 0.85rem;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+/* Snake HUD Bar */
+.snake-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.65rem 1rem;
+  background: #082a21;
+  border: 1px solid #0f3d30;
+  border-radius: 14px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), inset 0 0 15px rgba(52, 211, 153, 0.1);
+}
+
+.snake-hud-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.snake-hud-label {
+  font-size: 0.65rem;
+  font-family: var(--font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.snake-hud-val {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--accent-cyan);
+  text-shadow: 0 0 10px rgba(34, 211, 238, 0.5);
+}
+
+.snake-hud-val.score-val {
+  color: var(--accent-green);
+  text-shadow: 0 0 10px rgba(52, 211, 153, 0.5);
+}
+
+.snake-hud-val.bonus-val {
+  color: var(--accent-yellow);
+  text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+}
+
+/* Canvas Board Box */
+.snake-board-frame {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #04130f;
+  border: 2px solid #0f3d30;
+  border-radius: 18px;
+  padding: 8px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6), 0 0 25px rgba(52, 211, 153, 0.12);
+  overflow: hidden;
+}
+
+#snake-canvas {
+  display: block;
+  background: #082a21;
+  border-radius: 12px;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* Screen Shake Effect */
+.snake-screen-shake {
+  animation: snakeShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes snakeShake {
+  10%, 90% { transform: translate3d(-3px, 1px, 0); }
+  20%, 80% { transform: translate3d(4px, -2px, 0); }
+  30%, 50%, 70% { transform: translate3d(-5px, 3px, 0); }
+  40%, 60% { transform: translate3d(5px, -3px, 0); }
+}
+
+/* Virtual D-Pad (Touch Devices) */
+.snake-dpad-container {
+  display: grid;
+  grid-template-areas:
+    ". up ."
+    "left . right"
+    ". down .";
+  gap: 8px;
+  width: 190px;
+  height: 140px;
+  margin: 0.5rem auto 0 auto;
+}
+
+.dpad-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 42, 33, 0.85);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  color: var(--accent-green);
+  border-radius: 12px;
+  min-width: 50px;
+  min-height: 44px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.dpad-btn:active {
+  background: rgba(52, 211, 153, 0.3);
+  transform: scale(0.92);
+  border-color: var(--accent-green);
+  box-shadow: 0 0 15px rgba(52, 211, 153, 0.4);
+}
+
+.dpad-up { grid-area: up; }
+.dpad-down { grid-area: down; }
+.dpad-left { grid-area: left; }
+.dpad-right { grid-area: right; }
+
+.dpad-btn svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+}
+
+/* Touch vs Desktop Controls Visibility */
+@media (min-width: 900px) {
+  .snake-dpad-container {
+    display: none; /* Desktop uses Arrow keys or WASD */
+  }
+}

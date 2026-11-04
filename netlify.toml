@@ -1,7 +1,17 @@
-# Netlify Configuration for Gloop Runner
+# Netlify Configuration for Arcade AI & Games Hub
 [build]
   publish = "."
   command = ""
+
+[[redirects]]
+  from = "/arcade"
+  to = "/arcade-ai/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/arcade-ai"
+  to = "/arcade-ai/index.html"
+  status = 200
 
 [[redirects]]
   from = "/play"

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0f24">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="ARCADE AI - High performance cyber game hub featuring Snake, Tic-Tac-Toe, and Chess against intelligent AI.">
+  <title>ARCADE AI - Cyber Game Hub</title>
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+
+  <!-- Google Fonts: Orbitron & Rajdhani for titles, Inter for body -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Style Sheets -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/snake.css">
+  <link rel="stylesheet" href="css/tictactoe.css">
+  <link rel="stylesheet" href="css/chess.css">
+</head>
+<body>
+  <!-- Background Canvas for Drifting Neon Blobs & Stars -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Confetti Celebration Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <div id="app">
+    <!-- Sticky Top Navigation Bar -->
+    <header class="arcade-header">
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <!-- In-game Back Button (hidden on home) -->
+        <button id="header-back-btn" class="btn-icon" aria-label="Back to Menu" style="display: none;">
+          <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+
+        <a class="brand-badge" id="nav-brand" href="#home">
+          <img src="assets/logo.svg" alt="Arcade AI Logo" class="brand-logo-img">
+          <span class="brand-text">ARCADE AI</span>
+        </a>
+
+        <!-- Current Game Title Indicator (hidden on home) -->
+        <span id="header-game-title" class="game-title-pill" style="display: none;"></span>
+      </div>
+
+      <!-- Controls on Home View -->
+      <div id="header-home-controls" class="header-controls">
+        <button id="btn-sound-toggle" class="btn-icon" aria-label="Toggle Sound" title="Sound">
+          <svg id="icon-sound-on" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+          <svg id="icon-sound-off" viewBox="0 0 24 24" style="display: none;"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+        </button>
+        <button id="btn-how-to-play" class="btn-icon" aria-label="How to play" title="Rules & Info">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+        </button>
+        <button id="btn-settings" class="btn-icon" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+        </button>
+      </div>
+
+      <!-- Controls inside Game View -->
+      <div id="header-game-controls" class="header-controls" style="display: none;">
+        <button id="btn-pause-game" class="btn-icon" aria-label="Pause Game" title="Pause">
+          <svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        </button>
+        <button id="btn-game-sound-toggle" class="btn-icon" aria-label="Toggle Sound" title="Sound">
+          <svg class="game-sound-icon-on" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+          <svg class="game-sound-icon-off" viewBox="0 0 24 24" style="display: none;"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ====================================================================
+         VIEW: HOME SCREEN
+         ==================================================================== -->
+    <main id="view-home" class="view-container active-view">
+      <div class="home-container">
+        <!-- Hero Title -->
+        <section class="hero-section">
+          <div class="dev-badge"><span class="pulse-beacon"></span> HAND-CRAFTED ARCADE • DEVELOPED BY SAHARA</div>
+          <h1 class="hero-title">ARCADE AI</h1>
+          <p class="hero-tagline">Pick a game. <span>Beat the AI.</span></p>
+        </section>
+
+        <!-- 3 Big Cards Grid -->
+        <section class="games-grid">
+          <!-- Card 1: Snake -->
+          <article class="game-card card-snake" data-game="snake" tabindex="0" role="button" aria-label="Play Cyber Snake">
+            <div class="card-artwork-box">
+              <img src="assets/snake-art.svg" alt="Snake Game Artwork" class="card-artwork-img">
+            </div>
+            <div class="card-content">
+              <div class="card-meta-row">
+                <span class="badge-difficulty badge-snake">Retro Cyber</span>
+                <span class="card-stat-pill">Best: <span id="home-snake-best" class="card-stat-val">0</span></span>
+              </div>
+              <h2 class="card-title">SNAKE</h2>
+              <p class="card-desc">Navigate the neon grid, hunt pulsating orbs and golden bonuses at hyper-speed. Watch your tail on sharp turns!</p>
+              <button class="btn-primary card-play-btn" data-action="play-snake">PLAY SNAKE</button>
+            </div>
+          </article>
+
+          <!-- Card 2: Tic-Tac-Toe -->
+          <article class="game-card card-tictactoe" data-game="tictactoe" tabindex="0" role="button" aria-label="Play Neon Tic-Tac-Toe">
+            <div class="card-artwork-box">
+              <img src="assets/tictactoe-art.svg" alt="Tic-Tac-Toe Artwork" class="card-artwork-img">
+            </div>
+            <div class="card-content">
+              <div class="card-meta-row">
+                <span class="badge-difficulty badge-ttt">Unbeatable AI</span>
+                <span class="card-stat-pill">Wins: <span id="home-ttt-wins" class="card-stat-val">0</span></span>
+              </div>
+              <h2 class="card-title">TIC-TAC-TOE</h2>
+              <p class="card-desc">Challenge the unbeatable Minimax algorithm on a neon cyber grid. Can you survive? A draw is a badge of honor here.</p>
+              <button class="btn-primary card-play-btn" data-action="play-tictactoe">PLAY TIC-TAC-TOE</button>
+            </div>
+          </article>
+
+          <!-- Card 3: Chess -->
+          <article class="game-card card-chess" data-game="chess" tabindex="0" role="button" aria-label="Play Arcade Chess">
+            <div class="card-artwork-box">
+              <img src="assets/chess-art.svg" alt="Chess Artwork" class="card-artwork-img">
+            </div>
+            <div class="card-content">
+              <div class="card-meta-row">
+                <span class="badge-difficulty badge-chess">Easy • Med • Hard</span>
+                <span class="card-stat-pill">Record: <span id="home-chess-record" class="card-stat-val">0W-0L</span></span>
+              </div>
+              <h2 class="card-title">CHESS</h2>
+              <p class="card-desc">Full FIDE chess engine with 3 selectable AI levels: Casual with Bob (Easy), Tactical (Medium), or Master (Hard Alpha-Beta)!</p>
+              <button class="btn-primary card-play-btn" data-action="play-chess">PLAY CHESS</button>
+            </div>
+          </article>
+        </section>
+
+        <!-- Developer Signature Footer -->
+        <footer class="arcade-footer">
+          <div class="footer-inner">
+            <div class="footer-left">
+              <span class="footer-title">⚡ ARCADE AI</span>
+              <span class="footer-by">Crafted with pure web passion by <strong>Sahara</strong></span>
+            </div>
+            <div class="footer-right">
+              <a href="https://frabjous-empanada-9a1bb7.netlify.app/arcade" target="_blank" rel="noopener" class="footer-link">Netlify Live Link</a>
+              <span class="footer-sep">•</span>
+              <a href="https://github.com/Sahara801/My_website" target="_blank" rel="noopener" class="footer-link">GitHub Repository</a>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </main>
+
+    <!-- ====================================================================
+         VIEW: SNAKE GAME
+         ==================================================================== -->
+    <section id="view-snake" class="view-container hidden-view">
+      <!-- Snake Game Container will mount here -->
+      <div id="snake-mount-point" class="game-subview"></div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW: TIC-TAC-TOE GAME
+         ==================================================================== -->
+    <section id="view-tictactoe" class="view-container hidden-view">
+      <!-- Tic-Tac-Toe Game Container will mount here -->
+      <div id="ttt-mount-point" class="game-subview"></div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW: CHESS GAME
+         ==================================================================== -->
+    <section id="view-chess" class="view-container hidden-view">
+      <!-- Chess Game Container will mount here -->
+      <div id="chess-mount-point" class="game-subview"></div>
+    </section>
+
+    <!-- ====================================================================
+         MODALS
+         ==================================================================== -->
+
+    <!-- 1. Rules / Pre-Game Modal -->
+    <div id="modal-rules" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="rules-modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="rules-modal-title" class="modal-title modal-title-glow">
+            <span id="rules-game-icon">🎮</span>
+            <span id="rules-game-title">Game Rules</span>
+          </h2>
+          <button id="btn-close-rules" class="btn-icon" aria-label="Close Rules">
+            <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          </button>
+        </div>
+        <div class="modal-body" id="rules-modal-body">
+          <!-- Populated dynamically per game -->
+        </div>
+        <div class="modal-footer" style="justify-content: space-between;">
+          <label class="checkbox-row">
+            <input type="checkbox" id="chk-dont-show-rules">
+            <span>Don't show again</span>
+          </label>
+          <button id="btn-start-game-rules" class="btn-primary">START GAME</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Pause Modal -->
+    <div id="modal-pause" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pause-modal-title">
+      <div class="modal-card" style="max-width: 380px;">
+        <div class="modal-header">
+          <h2 id="pause-modal-title" class="modal-title modal-title-glow">Game Paused</h2>
+        </div>
+        <div class="modal-body" style="gap: 0.85rem;">
+          <button id="btn-pause-resume" class="btn-primary" style="width: 100%;">RESUME</button>
+          <button id="btn-pause-restart" class="btn-secondary" style="width: 100%;">RESTART</button>
+          <button id="btn-pause-settings" class="btn-secondary" style="width: 100%;">SETTINGS</button>
+          <button id="btn-pause-quit" class="btn-secondary" style="width: 100%; color: var(--danger); border-color: rgba(244,63,94,0.3);">QUIT TO MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Game Over / Result Modal -->
+    <div id="modal-gameover" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+      <div class="modal-card" style="text-align: center; align-items: center;">
+        <div id="gameover-celebration-badge" style="display: none; margin-bottom: -0.5rem;">
+          <span class="new-best-badge">🏆 NEW BEST RECORD!</span>
+        </div>
+        <h2 id="gameover-title" class="hero-title" style="font-size: 2.2rem; margin-top: 0.5rem;">GAME OVER</h2>
+        <p id="gameover-subtitle" style="color: var(--text-muted); font-size: 1rem; margin-top: -0.5rem;">Well played!</p>
+
+        <div id="gameover-stats-box" style="width: 100%; background: rgba(0,0,0,0.3); padding: 1.25rem; border-radius: 14px; border: 1px solid var(--border-glass); display: flex; justify-content: space-around; margin: 0.5rem 0;">
+          <!-- Dynamically populated stats -->
+        </div>
+
+        <div class="modal-footer" style="width: 100%; justify-content: center; gap: 1rem; border-top: none; padding-top: 0.5rem;">
+          <button id="btn-gameover-replay" class="btn-primary" style="flex: 1;">PLAY AGAIN</button>
+          <button id="btn-gameover-menu" class="btn-secondary" style="flex: 1;">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Global Settings Modal -->
+    <div id="modal-settings" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="settings-title" class="modal-title modal-title-glow">Settings</h2>
+          <button id="btn-close-settings" class="btn-icon" aria-label="Close Settings">
+            <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-name">Sound Effects</span>
+              <span class="setting-desc">Procedural Web Audio API synthesizer</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setting-sound-toggle" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-name">Haptic Feedback</span>
+              <span class="setting-desc">Tactile vibration on mobile taps and impacts</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setting-haptics-toggle" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-name">Snake Wrap-Around</span>
+              <span class="setting-desc">Torus mode: pass through borders without dying</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setting-snake-wrap">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-name">Snake On-Screen D-Pad</span>
+              <span class="setting-desc">Display virtual directional pad on touchscreens</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setting-snake-dpad" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-name">Chess Board Theme</span>
+              <span class="setting-desc">Visual appearance of chess squares</span>
+            </div>
+            <select id="setting-chess-theme" class="theme-select">
+              <option value="classic">Classic Wood</option>
+              <option value="emerald">Emerald Green</option>
+              <option value="midnight">Midnight Blue</option>
+            </select>
+          </div>
+
+          <div class="setting-item" style="padding-top: 1rem;">
+            <button id="btn-reset-all-stats" class="btn-secondary" style="width: 100%; color: var(--danger); border-color: rgba(244,63,94,0.3);">
+              Reset All High Scores & Stats
+            </button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-save-settings" class="btn-primary" style="width: 100%;">DONE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. How to Play & About Modal -->
+    <div id="modal-help" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="help-title" class="modal-title modal-title-glow">How to Play</h2>
+          <button id="btn-close-help" class="btn-icon" aria-label="Close Info">
+            <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="rules-section">
+            <div class="rules-item" style="border-color: var(--accent-green);">
+              <span class="rules-icon">🐍</span>
+              <div class="rules-text">
+                <strong>Cyber Snake:</strong> Eat red orbs to grow. Grab timed golden bonus stars. Avoid walls (unless wrap is enabled) and never bite your own tail!
+              </div>
+            </div>
+            <div class="rules-item" style="border-color: var(--accent-pink);">
+              <span class="rules-icon">⭕</span>
+              <div class="rules-text">
+                <strong>Neon Tic-Tac-Toe:</strong> Align 3 marks in a row. Player moves first as X. Easy, Medium, or impossible Minimax AI. Use Hints when stuck!
+              </div>
+            </div>
+            <div class="rules-item" style="border-color: var(--accent-yellow);">
+              <span class="rules-icon">♟️</span>
+              <div class="rules-text">
+                <strong>Arcade Chess:</strong> Complete FIDE chess with castling, en passant, promotion, and checkmate. Tap or drag pieces. Web Worker Alpha-Beta AI.
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-help-ok" class="btn-primary" style="width: 100%;">GOT IT</button>
+        </div>
+      </div>
+    </div>
+
+  </div> <!-- #app -->
+
+  <!-- Application Scripts -->
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/snake.js"></script>
+  <script src="js/tictactoe.js"></script>
+  <script src="js/chess-ai.js"></script>
+  <script src="js/chess.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
